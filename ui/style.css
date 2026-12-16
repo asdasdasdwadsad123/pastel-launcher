@@ -1,0 +1,217 @@
+:root{
+  --text:#c9ccd6;
+  --text-hi:#ffffff;
+  --glass:rgba(14,14,32,.70);
+  --stroke:rgba(255,255,255,.08);
+  --accent:#8f7cff;
+  --danger:#ff6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;
+  font-family:'Poppins','Segoe UI','Noto Sans KR',sans-serif;color:var(--text)}
+
+/* 배경: pano.js 가 그리는 360도 파노라마(#pano). WebGL을 못 쓰면 아래 그라데이션이 대신 보입니다. */
+.bg{position:fixed;inset:0;background:linear-gradient(#8f86d8,#c9a8e6 55%,#f2c4dd)}
+/* 블러는 파노라마 이미지에 미리 구워 넣었습니다 (CSS blur 필터는 매 프레임 GPU를 써서 FPS에 불리) */
+#pano{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
+body.panoready #pano{opacity:1}
+body.nowebgl #pano{display:none}
+.shade{position:fixed;inset:0;
+  background:linear-gradient(90deg, rgba(82,62,150,.55) 0%, rgba(82,62,150,.26) 34%, rgba(82,62,150,0) 62%),
+             radial-gradient(ellipse at 55% 45%, rgba(60,40,120,0), rgba(60,40,120,.34) 100%)}
+.drag{position:fixed;top:0;left:0;right:0;height:26px;z-index:5}
+
+.logo{position:fixed;left:6%;top:7.5%;width:132px;height:auto;filter:drop-shadow(0 4px 18px rgba(150,120,255,.45))}
+
+/* 좌측 메뉴 */
+.menu{position:fixed;left:6.25%;top:38%;display:flex;flex-direction:column;gap:30px;z-index:2}
+.menu button{background:none;border:none;text-align:left;cursor:pointer;
+  font:700 20px/1 'Poppins','Segoe UI',sans-serif;letter-spacing:.2px;
+  color:rgba(255,255,255,.82);text-shadow:0 2px 14px rgba(40,24,90,.65);text-transform:uppercase;transition:color .15s, transform .15s}
+.menu button:hover{color:var(--text-hi);transform:translateX(5px)}
+.menu button:disabled{opacity:.35;cursor:default;transform:none}
+
+/* 우측 상단 */
+.topbar{position:fixed;top:34px;right:20px;display:flex;gap:11px;z-index:6}
+.chip,.sq{background:var(--glass);border:1px solid var(--stroke);border-radius:7px;
+  height:50px;cursor:pointer;color:#cfd2de;transition:background .15s,border-color .15s;
+  }
+.chip:hover,.sq:hover{background:rgba(30,33,52,.78);border-color:rgba(255,255,255,.18)}
+.chip{display:flex;align-items:center;gap:10px;padding:0 16px 0 8px;
+  font:600 15px 'Poppins','Segoe UI',sans-serif;color:#fff;min-width:118px}
+.avatar{width:36px;height:36px;border-radius:4px;image-rendering:pixelated;object-fit:cover;
+  background:linear-gradient(135deg,#5b4bb7,#2a8f86)}
+.avatar:not([src]){color:transparent}
+.sq{width:50px;display:grid;place-items:center}
+.sq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sq.mini{width:34px;align-self:flex-start;height:34px;margin-left:2px;opacity:.7}
+.sq.mini svg{width:18px;height:18px}
+
+.version{position:fixed;left:32px;bottom:22px;font:600 14px 'Poppins',sans-serif;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(40,24,90,.7)}
+
+.card{position:fixed;right:20px;bottom:20px;width:222px;height:124px;border-radius:6px;
+  border:1px solid var(--stroke);padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(135deg,rgba(143,124,255,.35),rgba(32,200,170,.18)),var(--glass);
+  }
+.card-title{font:700 17px 'Poppins',sans-serif;color:#fff;letter-spacing:1px}
+.card-sub{font:500 12px 'Poppins',sans-serif;color:#c8cbe0}
+
+/* 진행 바 */
+.progress{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:420px;z-index:4;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:8px;padding:12px 16px;}
+.p-text{font:600 13px 'Poppins','Segoe UI',sans-serif;color:#e6e8f2;margin-bottom:8px}
+.p-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.p-bar div{height:100%;width:0;background:linear-gradient(90deg,#8f7cff,#3de0c0);transition:width .2s}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(2,3,10,.6);display:grid;place-items:center;z-index:20;backdrop-filter:blur(3px)}
+.modal[hidden],[hidden]{display:none!important}
+.panel{position:relative;width:420px;padding:26px 28px;background:rgba(16,18,30,.96);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font:700 18px 'Poppins',sans-serif;color:#fff;margin-bottom:4px}
+.panel label{font:600 12px 'Poppins',sans-serif;color:#a9adc2;margin-top:6px}
+.hint{font-weight:500;color:#8a8ea5;font-size:12px;line-height:1.5}
+.sep{font:500 12px 'Poppins',sans-serif;color:#7c8099;text-align:center;margin:8px 0 2px}
+.row{display:flex;gap:8px}.row.end{justify-content:flex-end;margin-top:12px}
+input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;
+  padding:10px 12px;color:#fff;font:500 13px 'Poppins','Segoe UI',sans-serif;outline:none;user-select:text}
+input:focus{border-color:var(--accent)}
+.btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e6e8f2;border-radius:6px;
+  padding:10px 16px;font:600 13px 'Poppins','Segoe UI',sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.primary{background:linear-gradient(90deg,#7b68ee,#9b7bff);border-color:transparent;color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:rgba(255,107,107,.35)}
+.close{position:absolute;top:10px;right:12px;background:none;border:none;color:#8a8ea5;font-size:16px;cursor:pointer}
+.close:hover{color:#fff}
+.err{color:var(--danger);font:500 12px 'Poppins',sans-serif;min-height:16px}
+
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;
+  background:rgba(16,18,30,.95);border:1px solid rgba(255,255,255,.12);border-radius:8px;
+  padding:10px 18px;font:600 13px 'Poppins','Segoe UI',sans-serif;color:#fff}
+
+/* ===================== v1.1 : 인스턴스 화면들 ===================== */
+select{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;
+  padding:10px 12px;color:#fff;font:500 13px 'Poppins','Segoe UI',sans-serif;outline:none}
+select option{background:#14162a;color:#fff}
+select:disabled{opacity:.5}
+body:not([data-view="home"]) .home{display:none}
+.view{position:fixed;inset:0;padding:84px 6.25% 28px;z-index:3;display:flex;flex-direction:column}
+.vhead{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-right:0}
+.vhead h1{font:700 20px 'Poppins',sans-serif;color:#fff;letter-spacing:.5px;margin-right:auto}
+.vhead .search{width:200px;margin-right:6px}
+.back{width:38px;height:38px;border-radius:8px;background:var(--glass);border:1px solid var(--stroke);color:#fff;
+  font-size:22px;line-height:1;cursor:pointer}
+.back:hover{background:rgba(30,33,52,.78)}
+.btn.big{padding:12px 30px;font-size:14px}
+
+/* 인스턴스 그리드 + 사이드 */
+.inst-wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 290px;gap:22px}
+.grid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  grid-auto-rows:min-content;gap:14px;padding:2px 6px 10px 2px;align-content:start}
+.icard{background:var(--glass);border:1px solid var(--stroke);border-radius:12px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .15s;}
+.icard:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+.icard.sel{border-color:#b8a7ff;box-shadow:0 0 0 1px #b8a7ff inset,0 6px 24px rgba(143,124,255,.18)}
+.iicon{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;
+  font:700 23px 'Poppins',sans-serif;color:rgba(30,25,55,.82)}
+.iicon.lg{width:84px;height:84px;border-radius:20px;font-size:36px}
+.iname{font:600 14px 'Poppins','Segoe UI',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imeta{font:500 11.5px 'Poppins',sans-serif;color:#9fa3b8;margin-top:-6px}
+.empty{grid-column:1/-1;text-align:center;color:#9fa3b8;font:500 14px 'Poppins','Segoe UI',sans-serif;padding:70px 0;line-height:1.8}
+.side{background:var(--glass);border:1px solid var(--stroke);border-radius:12px;padding:22px;
+  display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.side .sname{font:700 18px 'Poppins','Segoe UI',sans-serif;color:#fff;margin-top:6px;word-break:break-word}
+.side .smeta{font:500 12px/1.7 'Poppins','Segoe UI',sans-serif;color:#a9adc2;margin-bottom:8px}
+.side .btn{width:100%;text-align:center}
+.side .play{padding:14px;font-size:15px;margin-bottom:4px}
+
+/* 새 인스턴스 */
+.new-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.col.form{background:rgba(24,18,60,.5);border-radius:12px;padding:16px 18px}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.col>label,.panel label{font:600 12px 'Poppins','Segoe UI',sans-serif;color:#a9adc2;margin-top:6px}
+.col.form{overflow-y:auto;padding-right:8px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  color:#d4d7e4;font:600 12.5px 'Poppins',sans-serif;cursor:pointer}
+.seg button:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.seg button.on{background:linear-gradient(90deg,#7b68ee,#9b7bff);border-color:transparent;color:#fff}
+.seg button:disabled{opacity:.3;cursor:default}
+.check{display:flex;align-items:center;gap:8px;font-weight:500!important}
+.check input{width:auto}
+.chips{display:flex;gap:6px;align-items:center}
+.chips .search{margin-left:auto;width:170px;padding:7px 10px}
+.chipf{padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  color:#c3c6d6;font:600 12px 'Poppins',sans-serif;cursor:pointer}
+.chipf.on{background:rgba(155,123,255,.28);border-color:#9b7bff;color:#fff}
+.vlist{flex:1;min-height:0;overflow-y:auto;background:rgba(10,12,22,.55);border:1px solid var(--stroke);border-radius:9px;padding:4px}
+.vrow{display:flex;align-items:center;padding:8px 12px;border-radius:6px;cursor:pointer;
+  font:500 13px 'Poppins',sans-serif;color:#d4d7e4}
+.vrow:hover{background:rgba(255,255,255,.07)}
+.vrow.on{background:rgba(155,123,255,.3);color:#fff}
+.vrow .tag{margin-left:auto;font-size:11px;color:#8e92a8}
+.jarlist{display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto}
+.jar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:6px;padding:6px 10px;
+  font:500 12px 'Poppins',sans-serif;color:#d4d7e4}
+.jar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jar button{background:none;border:none;color:#ff8f8f;cursor:pointer;font-size:14px}
+.vfoot{display:flex;align-items:center;gap:12px;padding-top:14px;justify-content:flex-end}
+.vfoot .hint{margin-right:auto}
+
+/* 편집 모달 */
+.panel.wide{width:760px;max-height:620px;overflow:hidden}
+.tabs{display:flex;gap:6px;margin:2px 0 8px}
+.tab{padding:8px 18px;border-radius:7px;background:none;border:1px solid transparent;color:#a9adc2;
+  font:600 13px 'Poppins','Segoe UI',sans-serif;cursor:pointer}
+.tab.on{background:rgba(155,123,255,.25);border-color:#9b7bff;color:#fff}
+.modlist{height:250px;overflow-y:auto;background:rgba(10,12,22,.55);border:1px solid var(--stroke);border-radius:9px;padding:4px;margin-top:8px}
+.mod{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;font:500 12.5px 'Poppins',sans-serif;color:#d4d7e4}
+.mod:hover{background:rgba(255,255,255,.05)}
+.mod.off{opacity:.45}
+.mod .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod .sz{color:#8e92a8;font-size:11px}
+.mod button{background:rgba(255,255,255,.08);border:none;color:#e6e8f2;border-radius:5px;padding:4px 9px;
+  font:600 11px 'Poppins','Segoe UI',sans-serif;cursor:pointer}
+.mod button.del{color:#ff8f8f}
+#mrBox{margin-top:10px}
+.mrlist{height:230px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.mr{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.05);border-radius:8px;padding:9px 12px}
+.mr img,.mr .ph{width:40px;height:40px;border-radius:9px;flex:none;background:linear-gradient(135deg,#c7b8ff,#a0e7ff)}
+.mr .info{flex:1;min-width:0}
+.mr .t{font:600 13px 'Poppins','Segoe UI',sans-serif;color:#fff}
+.mr .d{font:500 11.5px 'Poppins','Segoe UI',sans-serif;color:#9fa3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two>div{display:flex;flex-direction:column;gap:6px}
+#editModal.searching .modlist{height:112px}
+#editModal.searching .mrlist{height:250px}
+input::placeholder{color:#b4b8cf;opacity:1}
+
+
+.mod .bi{font:600 11px 'Poppins',sans-serif;color:#cdb8ff;padding:4px 8px;border:1px solid rgba(205,184,255,.35);border-radius:6px}
+.guide{margin:8px 0;font-size:12px;color:#a9adc2}.guide summary{cursor:pointer;color:#cdb8ff}.guide ol{margin:8px 0 8px 18px;line-height:1.6}.guide code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px}
+select{color-scheme:dark}
+#nwRendererWrap>label,#edRendererWrap>label{font:600 12px 'Poppins','Segoe UI',sans-serif;color:#a9adc2;margin-top:6px;display:block}
+
+/* 창 버튼 (최소화 / 최대화 / 닫기) */
+.winctl{position:fixed;top:0;right:0;z-index:40;display:flex;height:30px}
+.winctl button{width:46px;height:30px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;transition:background .12s}
+.winctl svg{width:11px;height:11px;fill:none;stroke:rgba(255,255,255,.86);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.winctl button:hover{background:rgba(255,255,255,.14)}
+.winctl button.x:hover{background:#c42b1c}.winctl button.x:hover svg{stroke:#fff}
+.drag{right:140px!important;height:30px!important}
+
+/* 창 가장자리 크기 조절 핸들 (마우스를 가져가면 ↔ 모양 커서) */
+.rz{position:fixed;z-index:100}
+.rz[data-e=l]{left:0;top:8px;bottom:8px;width:5px;cursor:ew-resize}
+.rz[data-e=r]{right:0;top:8px;bottom:8px;width:5px;cursor:ew-resize}
+.rz[data-e=t]{top:0;left:8px;right:8px;height:5px;cursor:ns-resize}
+.rz[data-e=b]{bottom:0;left:8px;right:8px;height:5px;cursor:ns-resize}
+.rz[data-e=tl]{left:0;top:0;width:8px;height:8px;cursor:nwse-resize}
+.rz[data-e=br]{right:0;bottom:0;width:8px;height:8px;cursor:nwse-resize}
+.rz[data-e=tr]{right:0;top:0;width:8px;height:8px;cursor:nesw-resize}
+.rz[data-e=bl]{left:0;bottom:0;width:8px;height:8px;cursor:nesw-resize}
+body.maxed .rz{display:none}

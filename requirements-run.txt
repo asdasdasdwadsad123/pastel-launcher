@@ -1,0 +1,2 @@
+minecraft-launcher-lib>=8.0,<9
+pywebview>=5.0

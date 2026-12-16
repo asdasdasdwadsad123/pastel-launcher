@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Pastel Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+<div class="bg"></div>
+<canvas id="pano"></canvas>
+<div class="shade"></div>
+<div class="drag pywebview-drag-region" id="dragBar"></div>
+<div class="rz" data-e="l"></div><div class="rz" data-e="r"></div><div class="rz" data-e="t"></div><div class="rz" data-e="b"></div>
+<div class="rz" data-e="tl"></div><div class="rz" data-e="tr"></div><div class="rz" data-e="bl"></div><div class="rz" data-e="br"></div>
+<div class="winctl">
+  <button id="wMin" title="최소화"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button>
+  <button id="wMax" title="최대화 (F11: 전체화면)"><svg viewBox="0 0 12 12" id="icMax"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/></svg></button>
+  <button id="wClose" class="x" title="닫기"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+</div>
+
+<!-- ===== 홈 ===== -->
+<img class="logo home" src="assets/logo.png" alt="Pastel">
+<nav class="menu home" id="menu"></nav>
+<div class="version home" id="version"></div>
+<div class="card home">
+  <div class="card-title">PASTEL</div>
+  <div class="card-sub">NEWS · 준비 중</div>
+</div>
+
+<!-- ===== 우측 상단 (모든 화면 공통) ===== -->
+<div class="topbar">
+  <button class="chip" id="accountBtn">
+    <img id="avatar" class="avatar" alt="">
+    <span id="accountName">로그인</span>
+  </button>
+  <button class="sq" data-soon title="뉴스">
+    <svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Zm13 3h3v9a2 2 0 0 1-2 2M7.5 9h6M7.5 12h6M7.5 15h4"/></svg>
+  </button>
+  <button class="sq" data-soon title="채팅">
+    <svg viewBox="0 0 24 24"><path d="M4 5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.5 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm14 4h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1v3l-3.5-3H10"/></svg>
+  </button>
+  <button class="sq" id="settingsBtn" title="설정">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+  </button>
+  <button class="sq" data-soon title="스토어">
+    <svg viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9l4-5Zm-4 5h18M9.5 9 12 20 14.5 9M8 4l1.5 5M16 4l-1.5 5"/></svg>
+  </button>
+</div>
+
+<!-- ===== INSTANCE 화면 ===== -->
+<section class="view" id="viewInstances" hidden>
+  <header class="vhead">
+    <button class="back" data-home title="뒤로">‹</button>
+    <h1>INSTANCES</h1>
+    <input id="instSearch" class="search" placeholder="검색">
+    <button class="btn primary" id="goNew">+ NEW INSTANCE</button>
+  </header>
+  <div class="inst-wrap">
+    <div class="grid" id="instGrid"></div>
+    <aside class="side" id="instSide"></aside>
+  </div>
+</section>
+
+<!-- ===== NEW INSTANCE 화면 ===== -->
+<section class="view" id="viewNew" hidden>
+  <header class="vhead">
+    <button class="back" data-home title="뒤로">‹</button>
+    <h1>NEW INSTANCE</h1>
+  </header>
+  <div class="new-grid">
+    <div class="col form">
+      <label>이름</label>
+      <input id="nwName" maxlength="40" placeholder="My Instance">
+      <label>아이콘</label>
+      <div class="swatches" id="nwIcons"></div>
+
+      <label>모드 로더</label>
+      <div class="seg" id="nwLoader"></div>
+      <div class="row">
+        <select id="nwLoaderVer"></select>
+      </div>
+
+      <p class="hint" id="nwBuiltin">⚡ FPS 최적화 모드(Sodium · Lithium · FerriteCore · 엔티티 컬링 등)가 런처에 내장되어 자동으로 적용됩니다.</p>
+      <div id="nwRendererWrap" hidden>
+        <label>렌더러</label>
+        <select id="nwRenderer">
+          <option value="opengl">OpenGL — Sodium 계열 (안정적, 추천)</option>
+          <option value="vulkan">Vulkan — VulkanMod (실험적)</option>
+        </select>
+        <p class="hint">Vulkan은 Vulkan을 지원하는 GPU가 필요하고, 셰이더(Iris)·Sodium 계열 모드와는 함께 쓸 수 없습니다. 지원하는 마인크래프트 버전이 제한적입니다.</p>
+      </div>
+
+      <label>모드 파일 추가 <span class="hint">(.jar, 나중에 Modrinth에서도 설치 가능)</span></label>
+      <div class="row"><button class="btn" id="nwAddJars">+ JAR 추가</button><span class="hint" id="nwJarCount"></span></div>
+      <div class="jarlist" id="nwJars"></div>
+    </div>
+
+    <div class="col">
+      <label>Minecraft 버전</label>
+      <div class="chips" id="nwTypes">
+        <button class="chipf on" data-t="release">Release</button>
+        <button class="chipf" data-t="snapshot">Snapshot</button>
+        <button class="chipf" data-t="old">Old</button>
+        <input id="nwSearch" class="search" placeholder="버전 검색">
+      </div>
+      <div class="vlist" id="nwVersions"></div>
+    </div>
+  </div>
+  <footer class="vfoot">
+    <span class="hint" id="nwSummary"></span>
+    <button class="btn ghost" data-home>취소</button>
+    <button class="btn primary big" id="nwCreate">만들기</button>
+  </footer>
+</section>
+
+<!-- ===== 진행 바 ===== -->
+<div class="progress" id="progress" hidden>
+  <div class="p-text" id="pText">준비 중</div>
+  <div class="p-bar"><div id="pFill"></div></div>
+</div>
+
+<!-- ===== 모달: 로그인 ===== -->
+<div class="modal" id="loginModal" hidden>
+  <div class="panel">
+    <h2>계정</h2>
+    <div id="loginView">
+      <button class="btn primary" id="msBtn">Microsoft 계정으로 로그인</button>
+      <p class="hint">버튼을 누르면 로그인 창이 열리고, 로그인이 끝나면 자동으로 닫힙니다. 멀티플레이는 Microsoft 계정이 필요합니다.</p>
+      <div class="sep">또는 오프라인</div>
+      <div class="row"><input id="offName" maxlength="16" placeholder="닉네임"><button class="btn" id="offBtn">사용</button></div>
+      <button class="btn ghost danger" id="logoutBtn" hidden>로그아웃</button>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <button class="close" data-close>✕</button>
+  </div>
+</div>
+
+<!-- ===== 모달: 전역 설정 ===== -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="panel">
+    <h2>설정</h2>
+    <label>기본 메모리 (GB) <span class="hint">(인스턴스별로 따로 지정하지 않았을 때)</span></label>
+    <input id="ram" type="number" min="2" max="32" style="width:90px">
+    <p class="hint" id="ramHint"></p>
+    <label class="check"><input type="checkbox" id="minLaunch"> 게임 실행 중 런처 최소화 <span class="hint">(런처가 PC 자원을 쓰지 않도록)</span></label>
+    <div id="cidBox">
+      <label>Azure 앱 ID <span class="hint">(Microsoft 로그인용)</span></label>
+      <input id="clientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      <details class="guide"><summary>앱 ID 만드는 법</summary>
+        <ol>
+          <li><code>portal.azure.com</code> 접속 → "앱 등록" 검색 → <b>새 등록</b></li>
+          <li>이름: <b>Pastel Launcher</b> ("Minecraft"가 들어간 이름은 피하세요)</li>
+          <li>지원되는 계정 유형: <b>개인 Microsoft 계정만</b></li>
+          <li>리디렉션 URI: 플랫폼 <b>공용 클라이언트/네이티브(모바일 및 데스크톱)</b>, 주소 <code>https://login.live.com/oauth20_desktop.srf</code></li>
+          <li>등록 후 개요 화면의 <b>애플리케이션(클라이언트) ID</b>를 위 칸에 붙여넣기</li>
+          <li>인증 → 고급 설정 → "공용 클라이언트 흐름 허용" <b>예</b> → 저장</li>
+          <li><b>Mojang 승인 신청</b>: <code>aka.ms/mce-reviewappid</code> 양식 제출 (며칠~몇 주). 승인 전에는 "Invalid app registration" 오류가 납니다.</li>
+        </ol>
+        <p class="hint">친구에게 배포할 때는 프로젝트의 <code>client_id.txt</code>에 이 ID를 적고 설치 프로그램을 만들면 각자 입력할 필요가 없습니다.</p>
+      </details>
+    </div>
+    <div class="row end"><button class="btn primary" id="saveSettings">저장</button></div>
+    <button class="close" data-close>✕</button>
+  </div>
+</div>
+
+<!-- ===== 모달: 인스턴스 편집 ===== -->
+<div class="modal" id="editModal" hidden>
+  <div class="panel wide">
+    <h2 id="editTitle">인스턴스</h2>
+    <div class="tabs">
+      <button class="tab on" data-tab="mods">모드</button>
+      <button class="tab" data-tab="set">설정</button>
+    </div>
+
+    <div id="tabMods">
+      <div class="row">
+        <button class="btn" id="edAddJars">+ JAR 추가</button>
+        <button class="btn" id="edModrinth">Modrinth 검색</button>
+        <span class="hint" id="edModCount"></span>
+      </div>
+      <div class="modlist" id="edModList"></div>
+      <div id="mrBox" hidden>
+        <div class="row">
+          <input id="mrQuery" placeholder="모드 이름 검색 (예: sodium, iris, lithium)">
+          <button class="btn primary" id="mrGo">검색</button>
+        </div>
+        <div class="mrlist" id="mrList"></div>
+      </div>
+    </div>
+
+    <div id="tabSet" hidden>
+      <div class="two">
+        <div><label>이름</label><input id="edName"></div>
+        <div><label>메모리 (GB, 비우면 기본값)</label><input id="edRam" type="number" min="2" max="32"></div>
+      </div>
+      <div class="two">
+        <div><label>Minecraft 버전</label>
+          <select id="edMc"></select>
+          <label class="check"><input type="checkbox" id="edSnap"> 스냅샷 포함</label></div>
+        <div><label>모드 로더</label><select id="edLoader"></select>
+          <label>로더 버전</label><select id="edLoaderVer"></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="edOptJvm"> JVM 최적화 플래그 사용 <span class="hint">(G1GC 튜닝)</span></label>
+      <div id="edRendererWrap" hidden>
+        <label>렌더러 <span class="hint">(Fabric 전용, 바꾸면 다음 실행 때 모드 세트가 교체됩니다)</span></label>
+        <select id="edRenderer"><option value="opengl">OpenGL — Sodium 계열</option><option value="vulkan">Vulkan — VulkanMod (실험적)</option></select>
+      </div>
+      <label>추가 JVM 인자</label>
+      <input id="edJvm" placeholder="-XX:+UseG1GC">
+      <p class="hint" id="edWarn"></p>
+      <div class="row end"><button class="btn primary" id="edSave">저장</button></div>
+    </div>
+    <p class="err" id="edErr"></p>
+    <button class="close" data-close>✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="panorama.js"></script>
+<script src="pano.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
