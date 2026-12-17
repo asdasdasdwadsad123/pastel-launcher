@@ -525,6 +525,10 @@ def offline_uuid(name):
     return str(uuid.UUID(bytes=hashlib.md5(f"OfflinePlayer:{name}".encode()).digest(), version=3))
 
 
+# 이 런처에 기본으로 내장된 Azure 앱(클라이언트) ID. 공개되어도 되는 식별자이며 비밀 값이 아닙니다.
+DEFAULT_CLIENT_ID = "680f289f-4a0d-4102-9983-8fb9b634c6df"
+
+
 def bundled_client_id():
     """프로그램 폴더의 client_id.txt (설치 프로그램에 함께 들어감)에 앱 ID를 적어 두면 사용자가 입력할 필요가 없습니다."""
     import sys
@@ -535,7 +539,7 @@ def bundled_client_id():
                 line = line.strip()
                 if line and not line.startswith("#"):
                     return line
-    return ""
+    return DEFAULT_CLIENT_ID
 
 
 def ms_begin(client_id):

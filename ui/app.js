@@ -420,6 +420,13 @@ async function init() {
   if (st) state = st;
   $("#version").textContent = "Pastel Launcher 1.0";
   window.setAccount(state.account);
+  // 처음 설치 후 첫 실행에서만, 로그인이 안 되어 있으면 로그인 창을 자동으로 보여 줌
+  try {
+    if (!state.account && !localStorage.getItem("pastel_login_prompted")) {
+      localStorage.setItem("pastel_login_prompted", "1");
+      setTimeout(() => { $("#loginErr").textContent = ""; $("#offName").value = state.settings.offline_name || ""; openModal("#loginModal"); }, 700);
+    }
+  } catch (e) {}
 }
 window.addEventListener("pywebviewready", init);
 setTimeout(() => { if (!window.pywebview) init(); }, 400);
